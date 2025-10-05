@@ -43,3 +43,66 @@ function initializePopup() {
 }
 
 document.addEventListener("DOMContentLoaded", initializePopup);
+
+// ---- NEW CODE: TRANSLATION HISTORY ----
+const translateTab = document.getElementById("translate-tab");
+const historyTab = document.getElementById("history-tab");
+const translatePanel = document.getElementById("translate-panel");
+const historyPanel = document.getElementById("history-panel");
+const historyList = document.getElementById("history-list");
+const clearHistoryBtn = document.getElementById("clear-history-btn");
+
+// Tab switching
+translateTab.addEventListener("click", () => {
+  translatePanel.style.display = "block";
+  historyPanel.style.display = "none";
+});
+
+historyTab.addEventListener("click", () => {
+  translatePanel.style.display = "none";
+  historyPanel.style.display = "block";
+  loadHistory();
+});
+
+// Save translation to storage
+function saveTranslation(original, translated, targetLanguage) {
+  chrome.storage.local.get({ translations: [] }, (data) => {
+    const translations = data.translations;
+    translations.unshift({
+      original,
+      translated,
+      targetLanguage,
+      timestamp: Date.now(),
+    });
+    if (translations.length > 20) translations.pop(); // Keep only last 20
+    chrome.storage.local.set({ translations });
+  });
+}
+
+// Load history panel
+function loadHistory() {
+  historyList.innerHTML = "";
+  chrome.storage.local.get({ translations: [] }, (data) => {
+    data.translations.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = `[${item.targetLanguage}] ${item.original.substring(0, 50)}...`;
+      li.style.cursor = "pointer";
+      li.addEventListener("click", () => {
+        navigator.clipboard.writeText(item.translated);
+        alert("Translated code copied to clipboard!");
+      });
+      historyList.appendChild(li);
+    });
+  });
+}
+
+// Clear history
+clearHistoryBtn.addEventListener("click", () => {
+  chrome.storage.local.set({ translations: [] }, () => {
+    loadHistory();
+    alert("History cleared!");
+  });
+});
+
+// Load history on popup initialization
+document.addEventListener("DOMContentLoaded", loadHistory);

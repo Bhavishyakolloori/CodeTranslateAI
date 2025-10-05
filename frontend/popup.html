@@ -38,11 +38,29 @@
           <span class="slider"></span>
         </label>
       </div>
+
+      <!--Tabs for Translate & History -->
+      <div class="tabs">
+        <button id="translate-tab">Translate</button>
+        <button id="history-tab">History</button>
+      </div>
+
+      <!-- NEW: Panels -->
+      <div id="translate-panel" style="display: block;">
+        <!-- Original translation UI will remain here -->
+      </div>
+
+      <div id="history-panel" style="display: none;">
+        <ul id="history-list"></ul>
+        <button id="clear-history-btn">Clear History</button>
+      </div>
     </div>
+
     <div class="footer">
       <p>CodeTranslateAI © 2025</p>
       <p>Version 2.0.0</p>
     </div>
+
     <script src="popup.js"></script>
   </body>
 </html>
